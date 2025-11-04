@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Prices API
+  description: API for querying applicable product prices.
+  version: 1.0.0
+
+tags:
+  - name: Prices
+    description: Pricing API
+
+paths:
+  /prices:
+    get:
+      operationId: getApplicablePrice
+      summary: Get applicable price
+      parameters:
+        - name: productId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          description: Product identifier
+        - name: brandId
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Brand identifier
+        - name: applicationDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          description: Date to apply the price
+      responses:
+        '200':
+          description: Applicable price found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponseDto'
+        '404':
+          description: Price not found
+        '409':
+          description: Invalid input parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+
+components:
+  schemas:
+    PriceResponseDto:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        brandId:
+          type: integer
+        priceList:
+          type: integer
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        price:
+          type: number
+          format: double
+    ApiErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 404
+        title:
+          type: string
+          example: "Not Found"
+        detail:
+          type: string
+          example: "Found multiple prices with the same priority"
